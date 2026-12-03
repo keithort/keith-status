@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { toDateStr, getEasternHour, getEasternDateStr, toEasternDate, getWorkPhase, getStatus } from './status';
+import { toDateStr, getEasternHour, getEasternDateStr, toEasternDate, getWorkPhase, getStatus, isDegradedPeriod } from './status';
 
 describe('toDateStr', () => {
   it('formats a date as YYYY-MM-DD', () => {
@@ -125,5 +125,27 @@ describe('getStatus with explicit phase', () => {
   it('runs hash logic when phase is working', () => {
     const result = getStatus(monday, 'motivation', 'working');
     expect(['operational', 'degraded', 'outage']).toContain(result);
+  });
+});
+
+describe('isDegradedPeriod', () => {
+  it('covers Dec 21 through Jan 1 inclusive', () => {
+    expect(isDegradedPeriod(new Date('2026-12-20T12:00:00Z'))).toBe(false);
+    expect(isDegradedPeriod(new Date('2026-12-21T12:00:00Z'))).toBe(true);
+    expect(isDegradedPeriod(new Date('2026-12-31T12:00:00Z'))).toBe(true);
+    expect(isDegradedPeriod(new Date('2027-01-01T12:00:00Z'))).toBe(true);
+    expect(isDegradedPeriod(new Date('2027-01-02T12:00:00Z'))).toBe(false);
+  });
+
+  it('forces degraded (never outage) during working hours in the period', () => {
+    for (const d of ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31']) {
+      for (const seed of ['', 'focus', 'email']) {
+        expect(getStatus(new Date(`${d}T12:00:00Z`), seed, 'working')).toBe('degraded');
+      }
+    }
+  });
+
+  it('stays operational off-hours in the period', () => {
+    expect(getStatus(new Date('2026-12-22T12:00:00Z'), '', 'off-hours')).toBe('operational');
   });
 });
