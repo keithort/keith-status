@@ -46,14 +46,6 @@ export default function UptimeGrid({ cells }: Props) {
           );
         })}
       </div>
-      <div className="flex items-center gap-5 mt-3 pt-3 border-t border-slate-700">
-        {(['operational', 'degraded', 'outage'] as StatusKey[]).map((k) => (
-          <span key={k} className="flex items-center gap-1.5 text-xs font-mono text-slate-400">
-            <span className={`w-2.5 h-2.5 rounded-sm inline-block ${STATUS[k].square}`} />
-            {STATUS[k].label}
-          </span>
-        ))}
-      </div>
     </div>
   );
 }

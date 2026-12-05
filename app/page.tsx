@@ -1,7 +1,7 @@
 import UptimeGrid from '@/app/components/UptimeGrid';
 import {
-  getStatus, getWorkPhase, isNonWorkDay, toDateStr, toEasternDate, fmtShort,
-  STATUS,
+  getStatus, getWorkPhase, isNonWorkDay, isDegradedPeriod, toDateStr, toEasternDate, fmtShort,
+  STATUS, DEGRADED_PERIOD_OFF_HOURS_BANNER,
   type StatusKey, type WorkPhase,
 } from '@/app/lib/status';
 
@@ -70,6 +70,9 @@ export default function StatusPage() {
   const phase = getWorkPhase(now);
   const overallStatus = getStatus(today, '', phase);
   const s = STATUS[overallStatus];
+  const banner = phase !== 'working' && isDegradedPeriod(today)
+    ? DEGRADED_PERIOD_OFF_HOURS_BANNER
+    : s.banner;
 
 
   // Rolling 90-day grid, oldest → newest. Statuses are day-level (an
@@ -115,7 +118,7 @@ export default function StatusPage() {
           <div className="flex items-center gap-3">
             <span className="text-xl leading-none">{s.emoji}</span>
             <div>
-              <p className={`font-mono font-semibold text-base ${s.text}`}>{s.banner}</p>
+              <p className={`font-mono font-semibold text-base ${s.text}`}>{banner}</p>
               <p className="text-slate-400 text-xs font-mono mt-1">{fmtLong(today)}</p>
             </div>
           </div>

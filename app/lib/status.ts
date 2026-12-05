@@ -127,12 +127,23 @@ export function toDateStr(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+// Holiday stretch (Dec 21 – Jan 1, every year): work systems run degraded
+// all day — no random outages.
+export function isDegradedPeriod(date: Date): boolean {
+  const md = toDateStr(date).slice(5);
+  return md >= '12-21' || md === '01-01';
+}
+
+export const DEGRADED_PERIOD_OFF_HOURS_BANNER = 'All Critical Systems Operational';
+
 export function getStatus(date: Date, seed = '', phase?: WorkPhase): StatusKey {
   const p = phase ?? getWorkPhase(date);
   // Off-hours and non-workdays are green: components read red because
   // Keith isn't working, but that means the system overall is healthy.
   if (p === 'non-workday') return 'operational';
   if (p === 'off-hours') return 'operational';
+
+  if (isDegradedPeriod(date)) return 'degraded';
 
   // Working hours: hash-based logic
   const dow = date.getDay();
